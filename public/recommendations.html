@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Travel Advisor - Recommendations</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* ensure logout bar is visible */
+    .topbar {
+      width: 100%;
+      padding: 15px 30px;
+      background: rgba(0, 0, 0, 0.6);
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 1000;
+    }
+    .topbar .btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .rec-list {
+      margin-top: 15px;
+      padding-left: 20px;
+    }
+    .rec-list li {
+      margin-bottom: 8px;
+    }
+    .no-results {
+      font-style: italic;
+      color: #555;
+      margin: 8px 0 16px 0;
+    }
+    .content-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+      padding: 10px;
+    }
+    .recommendations-section {
+      flex: 1.2;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    .trending-section {
+      flex: 0.8;
+      background: #f8fbff;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    .place-explanation {
+      font-size: 0.9em;
+      color: #0277bd;
+      margin-top: 5px;
+      font-style: italic;
+    }
+    /* AI Chat Widget */
+    .chat-widget {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 350px;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      font-family: 'Poppins', sans-serif;
+      transition: all 0.3s ease;
+      transform: translateY(110%);
+    }
+    .chat-widget.open {
+      transform: translateY(0);
+    }
+    .chat-header {
+      background: #1976d2;
+      color: #fff;
+      padding: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chat-body {
+      height: 300px;
+      padding: 15px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #fcfcfc;
+    }
+    .chat-msg {
+      padding: 10px;
+      border-radius: 12px;
+      font-size: 0.9em;
+      max-width: 85%;
+      word-wrap: break-word;
+    }
+    .msg-user {
+      background: #e3f2fd;
+      align-self: flex-end;
+      border-bottom-right-radius: 2px;
+    }
+    .msg-bot {
+      background: #eaeaea;
+      align-self: flex-start;
+      border-bottom-left-radius: 2px;
+    }
+    .chat-footer {
+      display: flex;
+      padding: 10px;
+      border-top: 1px solid #eee;
+    }
+    .chat-input {
+      flex: 1;
+      padding: 8px 12px;
+      border: 1px solid #ccc;
+      border-radius: 20px;
+      outline: none;
+    }
+    .chat-send {
+      background: #1976d2;
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      margin-left: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .chat-toggle {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 60px;
+      height: 60px;
+      background: #1976d2;
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      font-size: 24px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      z-index: 10000;
+    }
+  </style>
+</head>
+<body>
+  <!-- Top navigation bar -->
+  <div class="topbar">
+    <a href="preferences.html" class="btn">⚙️ Saved Preferences</a>
+    <a href="itinerary.html" class="btn">🗺️ AI Itinerary</a>
+    <a href="wishlist.html" class="btn">❤ My Wishlist</a>
+    <button id="logoutBtn" class="btn btn-logout">Logout</button>
+  </div>
+
+  <div class="pref-container" style="padding-top:100px; padding-bottom: 50px; min-height: 100vh; align-items: flex-start; justify-content: space-evenly; background-attachment: fixed; background-size: cover; width: 100%;">
+    <div class="pref-hero" style="max-width: 450px; margin-top: 50px;">
+      <h1 style="font-size: 3rem; text-shadow: 2px 4px 10px rgba(0,0,0,0.5);">Your Recommendations</h1>
+      <p style="font-size: 1.2rem; text-shadow: 1px 2px 8px rgba(0,0,0,0.5);">Here are some destinations tailored just for you ✨</p>
+    </div>
+
+    <div class="pref-card content-wrapper" style="max-width: 550px; width: 100%; max-height: 500px; overflow-y: auto;">
+      <div class="recommendations-section">
+        <div class="filter-panel" style="background:#fff; padding:15px; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,0.05); display:flex; gap:15px; align-items:center; flex-wrap:wrap;">
+            <strong>Smart Filters:</strong>
+            <label>Min Rating:
+               <select id="filter-rating" onchange="applyFilters()">
+                  <option value="0">Any</option>
+                  <option value="4.0">4.0+</option>
+                  <option value="4.5">4.5+</option>
+                  <option value="4.8">4.8+</option>
+               </select>
+            </label>
+            <label>Max Price:
+               <select id="filter-price" onchange="applyFilters()">
+                  <option value="$$$">Any Price</option>
+                  <option value="$$">Up to $$</option>
+                  <option value="$">Cheap ($)</option>
+               </select>
+            </label>
+        </div>
+        <div id="recommendations">
+          <h2>Loading recommendations...</h2>
+        </div>
+      </div>
+      <div class="trending-section" id="trending">
+        <h2>Trending Nearby 🔥</h2>
+        <ul class="rec-list" id="trending-list">
+          <p>Loading trending places...</p>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Chat Widget -->
+  <button class="chat-toggle" id="chatToggle" title="AI Travel Assistant">💬</button>
+  <div class="chat-widget" id="chatWidget">
+    <div class="chat-header" id="chatHeader">
+        <span>🤖 AI Travel Assistant</span>
+        <span style="font-size:1.2em;">&times;</span>
+    </div>
+    <div class="chat-body" id="chatBody">
+        <div class="chat-msg msg-bot">Hi there! I'm your AI Travel Assistant. How can I help you explore Bhubaneswar?</div>
+    </div>
+    <div class="chat-footer">
+        <input type="text" id="chatInput" class="chat-input" placeholder="Ask me about places..." autocomplete="off" />
+        <button id="chatSend" class="chat-send">➤</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script>
+    // Static recommendations for Bhubaneswar
+    const recommendationsData = {
+      "Dining": [
+        { name: "Dalma Restaurant", distance: 3 },
+        { name: "Truptee Veg Restaurant", distance: 4 },
+        { name: "Mayfair Lagoon Dining", distance: 6 }
+      ],
+      "Science": [
+        { name: "Pathani Samanta Planetarium", distance: 5 },
+        { name: "Regional Science Centre", distance: 7 }
+      ],
+      "Culture": [
+        { name: "Odisha State Museum", distance: 4 },
+        { name: "Ekamra Haat (Handicrafts & Culture Hub)", distance: 5 },
+        { name: "Raghurajpur Artisan Village", distance: 14 }
+      ],
+      "Nature": [
+        { name: "Nandankanan Zoological Park", distance: 10 },
+        { name: "Kanjia Lake", distance: 9 },
+        { name: "Biju Patnaik Park", distance: 3 }
+      ]
+    };
+
+    const recEl = document.getElementById("recommendations");
+    const prefs = JSON.parse(localStorage.getItem("preferences"));
+    const userId = localStorage.getItem("userId");
+
+
+    if (prefs && userId) {
+      function loadRecommendations(minRating = 0, maxPrice = '$$$') {
+        recEl.innerHTML = `<h2>Loading recommendations...</h2>`;
+        let html = `
+          <h2>Based on your interests</h2>
+          <p><strong>Interests:</strong> ${prefs.interests.join(", ") || "None selected"}</p>
+          <p><strong>Max distance:</strong> ${prefs.distance || "Not set"} km</p>
+        `;
+
+        fetch(`/api/recommendations/${userId}?minRating=${minRating}&maxPrice=${maxPrice}`)
+          .then(res => res.json())
+          .then(data => {
+              if (!data || Object.keys(data).length === 0) {
+                   html += `<p class="no-results">No places found matching your preferences and filters.</p>`;
+                   recEl.innerHTML = html;
+              } else {
+                  const itemsToExplain = [];
+                  for (const [category, categoryPlaces] of Object.entries(data)) {
+                      html += `<h3>${category}</h3>`;
+                      if (categoryPlaces.length > 0) {
+                        html += `<ul class="rec-list">`;
+                        categoryPlaces.forEach(place => {
+                          itemsToExplain.push({ name: place.name, interest: category });
+                          html += `<li style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #eee;">
+                                     <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                                       <div>
+                                         <strong style="font-size: 1.1em;">${place.name}</strong> — ${place.distance} km<br>
+                                          <span style="color:#f57c00; font-size:0.9em;">★${place.rating || 'N/A'}</span>
+                                          <span style="color:#2e7d32; font-size:0.9em; margin-left:10px;">${place.price || ''}</span>
+                                       </div>
+                                       <div style="display: flex; gap: 15px; align-items: center;">
+                                         <button class="btn" style="padding: 6px 12px; font-size: 0.8rem;" onclick="checkCrowds('${place.name.replace(/'/g, "\\'")}')">👥 Crowds</button>
+                                         <button style="background:none; border:none; cursor:pointer; font-size: 1.5rem; color: #ff5252; padding: 0; outline: none; transition: transform 0.2s;" title="Save to Wishlist" onclick="saveToWishlist('${place.name.replace(/'/g, "\\'")}', '${category.replace(/'/g, "\\'")}')" onmouseover="this.style.transform='scale(1.2)'" onmouseout="this.style.transform='scale(1)'">❤️</button>
+                                       </div>
+                                     </div>
+                                     <div id="exp-${place.name.replace(/\s+/g, '-')}" class="place-explanation" style="opacity:0.6; font-size:0.8em;">...loading AI insight...</div>
+                                   </li>`;
+                        });
+                        html += `</ul>`;
+                      } else {
+                        html += `<p class="no-results">No places found within limits.</p>`;
+                      }
+                  }
+                  recEl.innerHTML = html;
+
+                  // Consistent Batch Optimization: Single request + AbortController for 100% consistency
+                  if (window.insightController) window.insightController.abort();
+                  window.insightController = new AbortController();
+
+                  fetch('/api/recommendations/explain', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ items: itemsToExplain }),
+                      signal: window.insightController.signal
+                  })
+                  .then(async response => {
+                      const reader = response.body.getReader();
+                      const decoder = new TextDecoder();
+                      let accumulatedText = "";
+
+                      while (true) {
+                          const { done, value } = await reader.read();
+                          if (done) break;
+                          accumulatedText += decoder.decode(value, { stream: true });
+
+                          // Continuous UI update: find the latest full/partial reason for each item
+                          itemsToExplain.forEach(item => {
+                              const escapedName = item.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                              // Enhanced regex: handles name with or without quotes, and case-insensitivity
+                              const pattern = new RegExp(`(?:^|\\n)${escapedName}:?\\s*(.+?)(?=\\n\\w+:|$)`, 'is');
+                              const match = accumulatedText.match(pattern);
+                              
+                              if (match && match[1]) {
+                                  const expEl = document.getElementById(`exp-${item.name.replace(/\s+/g, '-')}`);
+                                  if (expEl) {
+                                      const newInsight = match[1].trim();
+                                      if (newInsight.length > (expEl.getAttribute('data-len') || 0)) {
+                                          expEl.innerHTML = `✨ AI Note: ${newInsight}`;
+                                          expEl.setAttribute('data-len', newInsight.length);
+                                          expEl.style.opacity = "1";
+                                          expEl.style.fontSize = "0.9em";
+                                      }
+                                  }
+                              }
+                          });
+                      }
+                  })
+                  .catch(err => {
+                      if (err.name === 'AbortError') return;
+                      console.error("Batch Insight Error:", err);
+                  });
+              }
+          })
+          .catch(err => {
+              console.error('Error fetching recommendations:', err);
+              recEl.innerHTML = `<h2>Error</h2><p>Failed to load recommendations.</p>`;
+          });
+      }
+
+      // Initial Load
+      loadRecommendations(0, '$$$');
+
+      // Bind Apply function
+      window.applyFilters = function() {
+         const r = document.getElementById('filter-rating').value;
+         const p = document.getElementById('filter-price').value;
+         loadRecommendations(r, p);
+      };
+
+      // Fetch Trending Places
+      fetch('/api/trending')
+        .then(res => res.json())
+        .then(trending => {
+            const listEl = document.getElementById('trending-list');
+            listEl.innerHTML = '';
+            trending.forEach(place => {
+               listEl.innerHTML += `<li style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid #eee;">
+                  <div>
+                    <strong style="font-size: 1.1em;">${place.name}</strong> 
+                    <span style="color:#f57c00;">★${place.rating}</span><br>
+                    <small style="color:#666;">${place.category} · ${place.views} views</small>
+                  </div>
+                  <button style="background:none; border:none; cursor:pointer; font-size: 1.5em; color: #ff5252; padding: 0; outline: none; transition: transform 0.2s;" title="Save to Wishlist" onclick="saveToWishlist('${place.name.replace(/'/g, "\\'")}', '${place.category.replace(/'/g, "\\'")}')" onmouseover="this.style.transform='scale(1.2)'" onmouseout="this.style.transform='scale(1)'">❤️</button>
+               </li>`;
+            });
+        })
+        .catch(err => console.error("Trending error:", err));
+
+    } else {
+      recEl.innerHTML = `<h2>No preferences found.</h2>
+                          <p>Please set your preferences first.</p>`;
+    }
+
+    // Global wishlist save fn
+    window.saveToWishlist = function(placeName, category) {
+       fetch('/api/wishlist', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId, placeName, placeCategory: category })
+       })
+       .then(res => res.json())
+       .then(data => {
+           if(data.message === "Already in wishlist") alert("Already saved!");
+           else alert(placeName + " saved to your Wishlist!");
+       })
+       .catch(err => console.error(err));
+    };
+
+    window.checkCrowds = function(placeName) {
+       fetch('/api/crowds')
+       .then(res => res.json())
+       .then(data => alert(`Crowd info for ${placeName}:\n\n${data.message}`))
+       .catch(err => console.error(err));
+    };
+
+    // Chatbot Logic
+    const chatToggle = document.getElementById('chatToggle');
+    const chatWidget = document.getElementById('chatWidget');
+    const chatHeader = document.getElementById('chatHeader');
+    const chatSend = document.getElementById('chatSend');
+    const chatInput = document.getElementById('chatInput');
+    const chatBody = document.getElementById('chatBody');
+
+    chatToggle.addEventListener('click', () => chatWidget.classList.add('open'));
+    chatHeader.addEventListener('click', () => chatWidget.classList.remove('open'));
+
+    const appendMessage = (text, sender) => {
+       const msg = document.createElement('div');
+       msg.className = `chat-msg msg-${sender}`;
+       msg.innerHTML = sender === 'bot' ? marked.parse(text) : text;
+       chatBody.appendChild(msg);
+       chatBody.scrollTop = chatBody.scrollHeight;
+    };
+
+    const handleSendChat = () => {
+       const text = chatInput.value.trim();
+       if(!text) return;
+       appendMessage(text, 'user');
+       chatInput.value = '';
+
+       const typingId = Date.now();
+       const typingMsg = document.createElement('div');
+       typingMsg.className = `chat-msg msg-bot`;
+       typingMsg.id = `typing-${typingId}`;
+       typingMsg.innerText = 'typing...';
+       chatBody.appendChild(typingMsg);
+       chatBody.scrollTop = chatBody.scrollHeight;
+
+        fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: text })
+        })
+        .then(async response => {
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            let aiText = "";
+            let aiMsg = document.createElement('div');
+            aiMsg.className = 'chat-msg msg-bot'; 
+            chatBody.appendChild(aiMsg); 
+            
+            // Remove typing indicator
+            const typingEl = document.getElementById(`typing-${typingId}`);
+            if (typingEl) typingEl.remove();
+
+            let lastRender = 0;
+            const renderThrottle = 100; // ms
+
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                const chunk = decoder.decode(value, { stream: true });
+                aiText += chunk;
+                
+                const now = Date.now();
+                if (now - lastRender > renderThrottle) {
+                    aiMsg.innerHTML = marked.parse(aiText);
+                    chatBody.scrollTop = chatBody.scrollHeight; 
+                    lastRender = now;
+                }
+            }
+            // Final render
+            aiMsg.innerHTML = marked.parse(aiText);
+            chatBody.scrollTop = chatBody.scrollHeight; 
+        })
+        .catch(err => {
+            const typingEl = document.getElementById(`typing-${typingId}`);
+            if (typingEl) typingEl.remove();
+            appendMessage("Sorry, I'm having trouble connecting right now.", 'bot');
+            console.error('Chat error:', err);
+        });
+    };
+
+    chatSend.addEventListener('click', handleSendChat);
+    chatInput.addEventListener('keypress', (e) => {
+       if(e.key === 'Enter') handleSendChat();
+    });
+
+    // Logout functionality
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.clear();
+      window.location.href = "login.html"; 
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Analytics Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body { background: #f4f6f8; font-family: 'Poppins', sans-serif; margin: 0; }
+    .stat-card { background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); text-align: center; flex: 1; }
+    .stat-value { font-size: 2.5em; font-weight: 700; color: #1976d2; margin: 10px 0; }
+    .stat-title { color: #666; font-size: 0.9em; text-transform: uppercase; letter-spacing: 1px; }
+    .list-card { background: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); flex: 1; min-height: 200px;}
+    .list-card ul { list-style: none; padding: 0; }
+    .list-card li { padding: 10px 0; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; }
+    .list-card li:last-child { border-bottom: none; }
+  </style>
+</head>
+<body style="padding-top:80px;">
+  <div class="topbar">
+    <a href="preferences.html" class="btn">⚙️ Saved Preferences</a>
+    <a href="recommendations.html" class="btn">Recommendations</a>
+    <a href="itinerary.html" class="btn">🗺️ AI Itinerary</a>
+    <a href="wishlist.html" class="btn">❤ My Wishlist</a>
+    <button id="logoutBtn" class="btn">Logout</button>
+  </div>
+
+  <div style="max-width: 1000px; margin: 0 auto; padding: 20px;">
+      <h1 style="color: #333;">Admin Analytics Dashboard 📊</h1>
+      <p style="color: #666;">Platform activity and user insights.</p>
+      
+      <div id="loading" style="background:#fff; padding:30px; border-radius:12px; text-align:center;">Loading metrics...</div>
+      
+      <div id="dashboard-content" style="display:none;">
+          <div style="display: flex; gap: 20px; margin-bottom: 30px; flex-wrap: wrap;">
+              <div class="stat-card">
+                  <div class="stat-title">Total Registered Users</div>
+                  <div class="stat-value" id="tot-users">0</div>
+              </div>
+              <div class="stat-card">
+                  <div class="stat-title">Total Wishlist Saves</div>
+                  <div class="stat-value" id="tot-saves" style="color:#ff9800;">0</div>
+              </div>
+          </div>
+          
+          <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+              <div class="list-card">
+                  <h3 style="margin-top:0; color:#2e7d32;">Top User Interests</h3>
+                  <ul id="list-interests"></ul>
+              </div>
+              <div class="list-card">
+                  <h3 style="margin-top:0; color:#d32f2f;">Most Saved Places</h3>
+                  <ul id="list-places"></ul>
+              </div>
+          </div>
+      </div>
+  </div>
+
+  <script>
+      fetch('/api/admin/stats')
+      .then(res => res.json())
+      .then(data => {
+          document.getElementById('loading').style.display = 'none';
+          document.getElementById('dashboard-content').style.display = 'block';
+          
+          document.getElementById('tot-users').innerText = data.totalUsers || 0;
+          document.getElementById('tot-saves').innerText = data.totalSaved || 0;
+          
+          document.getElementById('list-interests').innerHTML = data.topInterests && data.topInterests.length 
+            ? data.topInterests.map(i => `<li><span>${i.name}</span> <strong>${i.count}</strong></li>`).join('')
+            : '<li>No data</li>';
+            
+          document.getElementById('list-places').innerHTML = data.topPlaces && data.topPlaces.length 
+            ? data.topPlaces.map(p => `<li><span>${p.name}</span> <strong>${p.count}</strong></li>`).join('')
+            : '<li>No data</li>';
+      })
+      .catch(err => {
+         console.error(err);
+         document.getElementById('loading').innerHTML = '<span style="color:red;">Failed to load dashboard. Ensure MongoDB is running.</span>';
+      });
+
+      // Logout functionality
+      document.getElementById("logoutBtn").addEventListener("click", () => {
+          localStorage.clear();
+          window.location.href = "login.html";
+      });
+  </script>
+</body>
+</html>

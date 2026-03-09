@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Travel Advisor - Preferences</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="topbar" style="position: fixed; top: 0; left: 0; width: 100%; padding: 15px 30px; background: rgba(0, 0, 0, 0.6); display: flex; justify-content: flex-end; align-items: center; z-index: 1000;">
+    <a href="recommendations.html" class="btn" style="margin-right: 15px;">Recommendations</a>
+    <button id="logoutBtn" class="btn">Logout</button>
+  </div>
+
+  <div class="pref-container" style="padding-top: 80px;">
+    <!-- Left hero -->
+    <div class="pref-hero">
+      <h1>Travel Advisor</h1>
+      <p>Set your preferences and discover the best places tailored to you</p>
+    </div>
+
+    <!-- Right form card -->
+    <div class="pref-card">
+      <h2>Set Your Preferences</h2>
+      <p>Select your interests and set your maximum distance to get personalized recommendations.</p>
+      <form id="prefForm">
+        <div class="pref-options">
+          <label><input type="checkbox" name="interest" value="Nature"> Nature</label>
+          <label><input type="checkbox" name="interest" value="Science"> Science</label>
+          <label><input type="checkbox" name="interest" value="Culture"> Culture</label>
+          <label><input type="checkbox" name="interest" value="Dining"> Dining</label>
+        </div>
+        <input type="number" id="distance" placeholder="Max distance (km)" required>
+        <button type="submit" class="btn">Save Preferences</button>
+      </form>
+
+      <p id="success-msg" style="color: green; margin-top: 10px; display: none;"></p>
+    </div>
+  </div>
+
+  <script>
+    // Logout functionality
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+        localStorage.clear();
+        window.location.href = "login.html";
+    });
+
+    document.getElementById("prefForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+
+      // collect selected preferences
+      const interests = Array.from(document.querySelectorAll('input[name="interest"]:checked'))
+                             .map(el => el.value);
+      const distance = document.getElementById("distance").value;
+      const userId = localStorage.getItem("userId");
+
+      // save to localStorage
+      localStorage.setItem("preferences", JSON.stringify({ interests, distance }));
+
+      if(userId) {
+          try {
+            await fetch('/api/preferences', {
+               method: 'POST',
+               headers: { 'Content-Type': 'application/json' },
+               body: JSON.stringify({ userId, interests, distance })
+            });
+          } catch(err) {
+            console.error("Failed saving to backend", err);
+          }
+      }
+
+      // show success
+      const msg = document.getElementById("success-msg");
+      msg.textContent = "✅ Preferences saved successfully! Redirecting...";
+      msg.style.display = "block";
+
+      // redirect after short delay
+      setTimeout(() => {
+        window.location.href = "recommendations.html";
+      }, 2000);
+    });
+  </script>
+</body>
+</html>

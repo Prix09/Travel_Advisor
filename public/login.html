@@ -1,0 +1,459 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Travel Trails — Login</title>
+
+  <Google font
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --card-width:420px;
+      --accent1: #00b4db;
+      --accent2: #0083b0;
+    }
+    * { box-sizing: border-box; margin:0; padding:0; }
+    html,body { height:100%; font-family:'Poppins',sans-serif; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
+
+    /* Background image + overlay */
+    .bg {
+      position: fixed;
+      inset: 0;
+      background-image: url("https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1950&q=80");
+      background-size: cover;
+      background-position: center;
+      z-index: 0;
+    }
+    .bg::after{
+      content:"";
+      position:absolute; inset:0;
+      /* light darkening for contrast */
+      background: linear-gradient(rgba(0,0,0,0.14), rgba(0,0,0,0.18));
+      pointer-events:none;
+    }
+
+    /* Page layout */
+    .stage{
+      position:relative;
+      z-index:1;
+      min-height:100vh;
+      display:grid;
+      grid-template-columns: 1fr var(--card-width);
+      align-items:center;
+      padding: 72px 56px;
+      gap: 48px;
+    }
+
+    /* Left heading block */
+    .hero {
+      color: #fff;
+      padding-left: 12px;
+      max-width: 780px;
+    }
+    .hero h1 {
+      font-size: clamp(36px, 6vw, 72px);
+      font-weight: 700;
+      text-shadow: 2px 10px 30px rgba(0,0,0,0.45);
+      line-height: 0.95;
+      letter-spacing: -1px;
+    }
+    .hero p{
+      margin-top: 18px;
+      color: rgba(255,255,255,0.95);
+      font-size: clamp(14px, 1.3vw, 20px);
+      max-width: 640px;
+      text-shadow: 1px 6px 18px rgba(0,0,0,0.35);
+    }
+
+    /* Card */
+    .card {
+      width:100%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.99), rgba(250,250,250,0.99));
+      border-radius: 24px;
+      padding: 34px;
+      box-shadow: 0 18px 45px rgba(8,32,50,0.25);
+      display:flex;
+      flex-direction:column;
+      align-items:stretch;
+      backdrop-filter: blur(6px);
+    }
+    .card h2 {
+      margin-bottom:8px;
+      font-size:28px;
+      color:#243248;
+      letter-spacing: -0.5px;
+    }
+    .card p.lead {
+      color:#6c7a88;
+      margin-bottom: 18px;
+    }
+
+    .form-row { display:flex; flex-direction:column; gap:12px; margin-top:6px; }
+    input[type="email"], input[type="password"] {
+      appearance:none;
+      border-radius:12px;
+      border:1px solid #ddd;
+      padding:14px 16px;
+      font-size:15px;
+      outline:none;
+      transition: box-shadow .15s, border-color .15s;
+    }
+    input:focus {
+      border-color: var(--accent2);
+      box-shadow: 0 6px 18px rgba(2,99,139,0.08);
+    }
+
+    .btn {
+      margin-top:12px;
+      padding:12px 14px;
+      border-radius:10px;
+      border:none;
+      font-weight:600;
+      background: linear-gradient(90deg, var(--accent1), var(--accent2));
+      color:white;
+      cursor:pointer;
+      font-size:16px;
+    }
+    .btn:active { transform: translateY(1px); }
+
+    .small {
+      margin-top:10px;
+      font-size: 14px;
+      color:#6b7886;
+      text-align:center;
+    }
+    .small a { color:var(--accent2); text-decoration:none; font-weight:600; }
+    .small a:hover { text-decoration:underline; }
+
+    #error-msg {
+      margin-top:10px;
+      color:#b00020;
+      text-align:center;
+      display:none;
+      font-size:14px;
+    }
+
+    /* Responsive */
+    @media (max-width:900px){
+      .stage { grid-template-columns: 1fr; padding: 40px; gap:30px; }
+      .card { max-width: 680px; margin: 0 auto; }
+      .hero { text-align:center; padding:0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg" aria-hidden="true"></div>
+
+  <div class="stage">
+    <div class="hero">
+      <h1>Travel Trails</h1>
+      <p>Discover hidden gems, plan unforgettable adventures, and explore the world like never before.</p>
+    </div>
+
+    <div class="card" role="region" aria-labelledby="login-heading">
+      <h2 id="login-heading">Welcome Back</h2>
+      <p class="lead">Log in to continue your journey 🌍✈️</p>
+
+      <form id="loginForm" class="form-row" autocomplete="on">
+        <input id="email" name="email" type="email" placeholder="Email" required />
+        <input id="password" name="password" type="password" placeholder="Password" required />
+        <button type="submit" class="btn">Login</button>
+      </form>
+
+      <div id="error-msg" role="alert"></div>
+
+      <div class="small">New to Travel Trails? <a href="/register.html">Register here</a></div>
+    </div>
+  </div>
+
+  <script>
+    // Change this to your backend origin if different
+    const BACKEND = 'http://localhost:5000';
+
+    const form = document.getElementById('loginForm');
+    const errorEl = document.getElementById('error-msg');
+
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      errorEl.style.display = 'none';
+      errorEl.textContent = '';
+
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      // Simple client-side check
+      if (!email || !password) {
+        errorEl.textContent = 'Please enter both email and password.';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      try {
+        const res = await fetch(`${BACKEND}/api/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+
+        if (!res.ok) {
+          // try to read JSON error
+          let msg = 'Login failed';
+          try {
+            const body = await res.json();
+            msg = body.message || JSON.stringify(body);
+          } catch(e) {
+            msg = `${res.status} ${res.statusText}`;
+          }
+          throw new Error(msg);
+        }
+
+        const data = await res.json();
+        // Save token if returned
+        if (data.token) localStorage.setItem('token', data.token);
+
+        // success -> go to preferences
+        window.location.href = '/preferences.html';
+      } catch (err) {
+        errorEl.textContent = err.message || 'Login failed';
+        errorEl.style.display = 'block';
+        console.error('Login error', err);
+      }
+    });
+  </script>
+</body>
+</html>  -->
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Travel Trails — Login</title>
+
+  <!-- Google font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --card-width:420px;
+      --accent1: #00b4db;
+      --accent2: #0083b0;
+    }
+    * { box-sizing: border-box; margin:0; padding:0; }
+    html,body { height:100%; font-family:'Poppins',sans-serif; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
+
+    /* Background image + overlay */
+    .bg {
+      position: fixed;
+      inset: 0;
+      background-image: url("https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1950&q=80");
+      background-size: cover;
+      background-position: center;
+      z-index: 0;
+    }
+    .bg::after{
+      content:"";
+      position:absolute; inset:0;
+      background: linear-gradient(rgba(0,0,0,0.14), rgba(0,0,0,0.18));
+      pointer-events:none;
+    }
+
+    /* Page layout */
+    .stage{
+      position:relative;
+      z-index:1;
+      min-height:100vh;
+      display:grid;
+      grid-template-columns: 1fr var(--card-width);
+      align-items:center;
+      padding: 72px 56px;
+      gap: 48px;
+    }
+
+    /* Left heading block */
+    .hero {
+      color: #fff;
+      padding-left: 12px;
+      max-width: 780px;
+    }
+    .hero h1 {
+      font-size: clamp(36px, 6vw, 72px);
+      font-weight: 700;
+      text-shadow: 2px 10px 30px rgba(0,0,0,0.45);
+      line-height: 0.95;
+      letter-spacing: -1px;
+    }
+    .hero p{
+      margin-top: 18px;
+      color: rgba(255,255,255,0.95);
+      font-size: clamp(14px, 1.3vw, 20px);
+      max-width: 640px;
+      text-shadow: 1px 6px 18px rgba(0,0,0,0.35);
+    }
+
+    /* Card */
+    .card {
+      width:100%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.99), rgba(250,250,250,0.99));
+      border-radius: 24px;
+      padding: 34px;
+      box-shadow: 0 18px 45px rgba(8,32,50,0.25);
+      display:flex;
+      flex-direction:column;
+      align-items:stretch;
+      backdrop-filter: blur(6px);
+    }
+    .card h2 {
+      margin-bottom:8px;
+      font-size:28px;
+      color:#243248;
+      letter-spacing: -0.5px;
+    }
+    .card p.lead {
+      color:#6c7a88;
+      margin-bottom: 18px;
+    }
+
+    .form-row { display:flex; flex-direction:column; gap:12px; margin-top:6px; }
+    input[type="email"], input[type="password"] {
+      appearance:none;
+      border-radius:12px;
+      border:1px solid #ddd;
+      padding:14px 16px;
+      font-size:15px;
+      outline:none;
+      transition: box-shadow .15s, border-color .15s;
+    }
+    input:focus {
+      border-color: var(--accent2);
+      box-shadow: 0 6px 18px rgba(2,99,139,0.08);
+    }
+
+    .btn {
+      margin-top:12px;
+      padding:12px 14px;
+      border-radius:10px;
+      border:none;
+      font-weight:600;
+      background: linear-gradient(90deg, var(--accent1), var(--accent2));
+      color:white;
+      cursor:pointer;
+      font-size:16px;
+    }
+    .btn:active { transform: translateY(1px); }
+
+    .small {
+      margin-top:10px;
+      font-size: 14px;
+      color:#6b7886;
+      text-align:center;
+    }
+    .small a { color:var(--accent2); text-decoration:none; font-weight:600; }
+    .small a:hover { text-decoration:underline; }
+
+    #error-msg {
+      margin-top:10px;
+      color:#b00020;
+      text-align:center;
+      display:none;
+      font-size:14px;
+    }
+
+    /* Responsive */
+    @media (max-width:900px){
+      .stage { grid-template-columns: 1fr; padding: 40px; gap:30px; }
+      .card { max-width: 680px; margin: 0 auto; }
+      .hero { text-align:center; padding:0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg" aria-hidden="true"></div>
+
+  <div class="stage">
+    <div class="hero">
+      <h1>Travel Trails</h1>
+      <p>Discover hidden gems, plan unforgettable adventures, and explore the world like never before.</p>
+    </div>
+
+    <div class="card" role="region" aria-labelledby="login-heading">
+      <h2 id="login-heading">Welcome Back</h2>
+      <p class="lead">Log in to continue your journey 🌍✈️</p>
+
+      <form id="loginForm" class="form-row" autocomplete="on">
+        <input id="email" name="email" type="email" placeholder="Email" required />
+        <input id="password" name="password" type="password" placeholder="Password" required />
+        <button type="submit" class="btn">Login</button>
+      </form>
+
+      <div id="error-msg" role="alert"></div>
+
+      <div class="small">New to Travel Trails? <a href="/register.html">Register here</a></div>
+    </div>
+  </div>
+
+  <script>
+    const BACKEND = '/api';
+
+    const form = document.getElementById('loginForm');
+    const errorEl = document.getElementById('error-msg');
+
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      errorEl.style.display = 'none';
+      errorEl.textContent = '';
+
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      if (!email || !password) {
+        errorEl.textContent = 'Please enter both email and password.';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      try {
+        const res = await fetch(`${BACKEND}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+
+        if (!res.ok) {
+          let msg = 'Login failed';
+          try {
+            const body = await res.json();
+            msg = body.message || JSON.stringify(body);
+          } catch(e) {
+            msg = `${res.status} ${res.statusText}`;
+          }
+          throw new Error(msg);
+        }
+
+        const data = await res.json();
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('userId', data.userId);
+
+        // Login successful, redirect
+        window.location.href = '/preferences.html';
+      } catch (err) {
+        errorEl.textContent = err.message || 'Login failed';
+        errorEl.style.display = 'block';
+        console.error('Login error', err);
+      }
+    });
+  </script>
+</body>
+</html>

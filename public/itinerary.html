@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AI Itinerary Planner</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+</head>
+<body style="padding-top:80px; font-family:'Poppins', sans-serif; background: #e8f5e9;">
+  <div class="topbar">
+    <a href="preferences.html" class="btn">⚙️ Saved Preferences</a>
+    <a href="recommendations.html" class="btn">Recommendations</a>
+    <a href="wishlist.html" class="btn">❤ My Wishlist</a>
+    <button id="logoutBtn" class="btn">Logout</button>
+  </div>
+
+  <div style="max-width:900px; margin: 0 auto; display:flex; gap:30px; align-items:flex-start;">
+      <div style="flex:1; background:#fff; padding:30px; border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,0.1); position:sticky; top:100px;">
+          <h2 style="color:#2e7d32; margin-top:0;">AI Itinerary Planner 🗺️</h2>
+          <p style="color:#666; font-size:0.9em;">Tell us your availability and budget, and we'll craft the perfect schedule.</p>
+          
+          <div class="form-group">
+             <label>How many days?</label>
+             <select id="it-days">
+                <option value="1">1 Day</option>
+                <option value="2">2 Days</option>
+                <option value="3">3 Days</option>
+             </select>
+          </div>
+          <div class="form-group">
+             <label>Budget</label>
+             <select id="it-budget">
+                <option value="Low">Low (Backpacker)</option>
+                <option value="Medium" selected>Medium (Standard)</option>
+                <option value="High">High (Luxury)</option>
+             </select>
+          </div>
+          <button id="generateBtn" class="btn" style="width:100%;">Generate My Plan</button>
+      </div>
+
+      <div id="itineraryContent" style="flex:2; background:#fff; padding:30px; border-radius:20px; box-shadow:0 8px 30px rgba(0,0,0,0.08); height:450px; overflow-y:auto;">
+         <div id="output" class="markdown-body">
+             <div style="text-align:center; color:#999; margin-top:100px;">
+                 <i>Your generated itinerary will appear here...</i>
+             </div>
+         </div>
+      </div>
+  </div>
+
+  <script>
+      const userId = localStorage.getItem("userId");
+      if(!userId) window.location.href="login.html";
+
+      document.getElementById('generateBtn').addEventListener('click', () => {
+          const days = document.getElementById('it-days').value;
+          const budget = document.getElementById('it-budget').value;
+          const outputEl = document.getElementById('output');
+
+          outputEl.innerHTML = `
+              <div style="text-align:center; padding: 50px;">
+                 <h3 style="color:#1976d2;">Thinking... 🤔</h3>
+                 <p style="color:#666;">Consulting the AI brain to build your master plan.</p>
+              </div>
+          `;
+
+          fetch('/api/itinerary', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ userId, days, budget })
+          })
+          .then(async response => {
+              if (!response.ok) throw new Error("Failed to generate plan");
+              
+              const reader = response.body.getReader();
+              const decoder = new TextDecoder();
+              let fullText = "";
+              outputEl.innerHTML = ""; // Clear loader
+
+              let lastRender = 0;
+              const renderThrottle = 150; // ms
+
+              while (true) {
+                  const { done, value } = await reader.read();
+                  if (done) break;
+                  const chunk = decoder.decode(value, { stream: true });
+                  fullText += chunk;
+                  
+                  const now = Date.now();
+                  if (now - lastRender > renderThrottle) {
+                      outputEl.innerHTML = marked.parse(fullText);
+                      const container = document.getElementById('itineraryContent');
+                      container.scrollTop = container.scrollHeight;
+                      lastRender = now;
+                  }
+              }
+              // Final render
+              outputEl.innerHTML = marked.parse(fullText);
+              const container = document.getElementById('itineraryContent');
+              container.scrollTop = container.scrollHeight;
+          })
+          .catch(err => {
+              console.error(err);
+              outputEl.innerHTML = `<p style="color:red;">Failed to connect to the server.</p>`;
+          });
+
+      });
+
+      // Logout functionality
+      document.getElementById("logoutBtn").addEventListener("click", () => {
+          localStorage.clear();
+          window.location.href = "login.html";
+      });
+  </script>
+</body>
+</html>

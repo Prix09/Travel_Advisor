@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Travel Advisor - My Wishlist</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+
+</head>
+<body style="padding-top:80px; font-family:'Poppins', sans-serif; background: #e0f7fa;">
+  <div class="topbar">
+    <a href="preferences.html" class="btn">⚙️ Saved Preferences</a>
+    <a href="recommendations.html" class="btn">Recommendations</a>
+    <a href="itinerary.html" class="btn">🗺️ AI Itinerary</a>
+    <button id="logoutBtn" class="btn">Logout</button>
+  </div>
+
+  <div style="max-width:800px; margin: 0 auto; background:#fff; padding:30px; border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,0.1);">
+     <h1 style="color:#0277bd;">My saved Wishlist ❤</h1>
+     <p style="color:#666;">Keep track of destinations you plan to visit, add personalized notes and custom ratings.</p>
+     <div id="wishlist-container" style="margin-top:20px;">Loading...</div>
+  </div>
+
+  <script>
+    const userId = localStorage.getItem("userId");
+    if(!userId) window.location.href="login.html";
+
+    function loadWishlist() {
+        fetch('/api/wishlist/' + userId)
+        .then(res => res.json())
+        .then(items => {
+             const cont = document.getElementById('wishlist-container');
+             if(items.length === 0) {
+                 cont.innerHTML = "<p>No places saved yet. Go back to Recommendations and click Save!</p>";
+                 return;
+             }
+             cont.innerHTML = items.map(p => `
+                 <div style="border:1px solid #e0e0e0; padding:20px; border-radius:12px; margin-bottom:20px; background:#fafafa;">
+                     <h3 style="margin-top:0; color:#333;">${p.placeName} <span style="font-size:0.8em; color:#888; font-weight:normal;">— ${p.placeCategory || 'Uncategorized'}</span></h3>
+                     <p style="margin:5px 0; font-size:0.8em; color:#aaa;">Saved on: ${new Date(p.savedAt).toLocaleDateString()}</p>
+                     
+                     <div style="margin-top:15px; display:flex; flex-direction:column; gap:10px;">
+                        <label style="font-size:0.9em; font-weight:bold;">Your Rating (1-5): 
+                           <input type="number" min="1" max="5" value="${p.rating}" id="rating-${p._id}" style="width:60px; padding:6px; margin-left:10px; border-radius:6px; border:1px solid #ccc;" />
+                        </label>
+                        <textarea id="notes-${p._id}" placeholder="Add personal notes here (e.g. Try their coffee!)" style="width:100%; height:80px; padding:12px; border:1px solid #ccc; border-radius:8px; font-family:inherit; resize:vertical;">${p.notes}</textarea>
+                        <button class="btn" style="align-self:flex-start; margin-top:5px;" onclick="updateItem('${p._id}')">Save Notes</button>
+                     </div>
+                 </div>
+             `).join('');
+        })
+        .catch(err => {
+            document.getElementById('wishlist-container').innerHTML = "<p style='color:red;'>Error loading wishlist.</p>";
+            console.error(err);
+        });
+    }
+
+    loadWishlist();
+
+    window.updateItem = function(id) {
+       const rating = document.getElementById('rating-'+id).value;
+       const notes = document.getElementById('notes-'+id).value;
+       fetch('/api/wishlist/' + id, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ rating, notes })
+       })
+       .then(() => alert("Updated successfully!"))
+       .catch(err => console.error(err));
+    }
+
+    // Logout functionality
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+        localStorage.clear();
+        window.location.href = "login.html";
+    });
+  </script>
+</body>
+</html>

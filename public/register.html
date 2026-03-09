@@ -1,0 +1,348 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Travel Trails — Register</title>
+
+  < Google font
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --card-width:420px;
+      --accent1: #43cea2;
+      --accent2: #185a9d;
+    }
+    * { box-sizing: border-box; margin:0; padding:0; }
+    html,body { height:100%; font-family:'Poppins',sans-serif; }
+
+    .bg {
+      position: fixed;
+      inset: 0;
+      background-image: url("https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?auto=format&fit=crop&w=1950&q=80");
+      background-size: cover;
+      background-position: center;
+      z-index: 0;
+    }
+    .bg::after{
+      content:"";
+      position:absolute; inset:0;
+      background: linear-gradient(rgba(0,0,0,0.15), rgba(0,0,0,0.18));
+    }
+
+    .stage{
+      position:relative;
+      z-index:1;
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:40px;
+    }
+
+    .card {
+      width:100%;
+      max-width: var(--card-width);
+      background: #fff;
+      border-radius: 24px;
+      padding: 34px;
+      box-shadow: 0 18px 45px rgba(8,32,50,0.25);
+      display:flex;
+      flex-direction:column;
+      align-items:stretch;
+    }
+    .card h2 { font-size:28px; color:#243248; margin-bottom:8px; }
+    .card p.lead { color:#6c7a88; margin-bottom:18px; }
+
+    .form-row { display:flex; flex-direction:column; gap:12px; margin-top:6px; }
+    input[type="text"],input[type="email"],input[type="password"] {
+      border-radius:12px;
+      border:1px solid #ccc;
+      padding:14px 16px;
+      font-size:15px;
+      outline:none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    input:focus {
+      border-color: var(--accent2);
+      box-shadow: 0 6px 18px rgba(2,99,139,0.08);
+    }
+
+    .btn {
+      margin-top:12px;
+      padding:12px 14px;
+      border-radius:10px;
+      border:none;
+      font-weight:600;
+      background: linear-gradient(90deg, var(--accent1), var(--accent2));
+      color:white;
+      cursor:pointer;
+      font-size:16px;
+    }
+
+    .small { margin-top:10px; font-size:14px; text-align:center; }
+    .small a { color:var(--accent2); font-weight:600; text-decoration:none; }
+    .small a:hover { text-decoration:underline; }
+
+    #error-msg,#success-msg {
+      margin-top:10px;
+      text-align:center;
+      font-size:14px;
+      display:none;
+    }
+    #error-msg { color:#b00020; }
+    #success-msg { color:green; }
+  </style>
+</head>
+<body>
+
+  <div class="bg"></div>
+
+  <div class="stage">
+    <div class="card">
+      <h2>Create Account</h2>
+      <p class="lead">Join Travel Trails to explore and plan your dream destinations ✈️</p>
+
+      <form id="registerForm" class="form-row" autocomplete="on">
+        <input id="name" name="name" type="text" placeholder="Full Name" required />
+        <input id="email" name="email" type="email" placeholder="Email Address" required />
+        <input id="password" name="password" type="password" placeholder="Password" required />
+        <input id="confirm" name="confirm" type="password" placeholder="Confirm Password" required />
+        <button type="submit" class="btn">Register</button>
+      </form>
+
+      <div id="error-msg"></div>
+      <div id="success-msg"></div>
+
+      <div class="small">Already a member? <a href="/login.html">Login here</a></div>
+    </div>
+  </div>
+
+  <script>
+    const BACKEND = 'http://localhost:5000'; // adjust if needed
+    const form = document.getElementById('registerForm');
+    const errorEl = document.getElementById('error-msg');
+    const successEl = document.getElementById('success-msg');
+
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      errorEl.style.display='none'; successEl.style.display='none';
+
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const confirm = document.getElementById('confirm').value;
+
+      if (password !== confirm) {
+        errorEl.textContent = "Passwords do not match";
+        errorEl.style.display='block';
+        return;
+      }
+
+      try {
+        const res = await fetch(`${BACKEND}/api/auth/register`, {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ name, email, password })
+        });
+
+        if (!res.ok) {
+          const err = await res.json();
+          throw new Error(err.message || "Registration failed");
+        }
+
+        const data = await res.json();
+        console.log("Registered:", data);
+
+        successEl.textContent = "✅ Registered successfully! Redirecting to login...";
+        successEl.style.display='block';
+
+        setTimeout(()=>{ window.location.href='/login.html'; }, 1500);
+
+      } catch (err) {
+        errorEl.textContent = err.message;
+        errorEl.style.display='block';
+      }
+    });
+  </script>
+</body>
+</html>  
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Travel Trails — Register</title>
+
+  <!-- Google font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --card-width:420px;
+      --accent1: #43cea2;
+      --accent2: #185a9d;
+    }
+    * { box-sizing: border-box; margin:0; padding:0; }
+    html,body { height:100%; font-family:'Poppins',sans-serif; }
+
+    .bg {
+      position: fixed;
+      inset: 0;
+      background-image: url("https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?auto=format&fit=crop&w=1950&q=80");
+      background-size: cover;
+      background-position: center;
+      z-index: 0;
+    }
+    .bg::after{
+      content:"";
+      position:absolute; inset:0;
+      background: linear-gradient(rgba(0,0,0,0.15), rgba(0,0,0,0.18));
+    }
+
+    .stage{
+      position:relative;
+      z-index:1;
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:40px;
+    }
+
+    .card {
+      width:100%;
+      max-width: var(--card-width);
+      background: #fff;
+      border-radius: 24px;
+      padding: 34px;
+      box-shadow: 0 18px 45px rgba(8,32,50,0.25);
+      display:flex;
+      flex-direction:column;
+      align-items:stretch;
+    }
+    .card h2 { font-size:28px; color:#243248; margin-bottom:8px; }
+    .card p.lead { color:#6c7a88; margin-bottom:18px; }
+
+    .form-row { display:flex; flex-direction:column; gap:12px; margin-top:6px; }
+    input[type="text"],input[type="email"],input[type="password"] {
+      border-radius:12px;
+      border:1px solid #ccc;
+      padding:14px 16px;
+      font-size:15px;
+      outline:none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    input:focus {
+      border-color: var(--accent2);
+      box-shadow: 0 6px 18px rgba(2,99,139,0.08);
+    }
+
+    .btn {
+      margin-top:12px;
+      padding:12px 14px;
+      border-radius:10px;
+      border:none;
+      font-weight:600;
+      background: linear-gradient(90deg, var(--accent1), var(--accent2));
+      color:white;
+      cursor:pointer;
+      font-size:16px;
+    }
+
+    .small { margin-top:10px; font-size:14px; text-align:center; }
+    .small a { color:var(--accent2); font-weight:600; text-decoration:none; }
+    .small a:hover { text-decoration:underline; }
+
+    #error-msg,#success-msg {
+      margin-top:10px;
+      text-align:center;
+      font-size:14px;
+      display:none;
+    }
+    #error-msg { color:#b00020; }
+    #success-msg { color:green; }
+  </style>
+</head>
+<body>
+
+  <div class="bg"></div>
+
+  <div class="stage">
+    <div class="card">
+      <h2>Create Account</h2>
+      <p class="lead">Join Travel Trails to explore and plan your dream destinations ✈️</p>
+
+      <form id="registerForm" class="form-row" autocomplete="on">
+        <input id="name" name="name" type="text" placeholder="Full Name" required />
+        <input id="email" name="email" type="email" placeholder="Email Address" required />
+        <input id="password" name="password" type="password" placeholder="Password" required />
+        <input id="confirm" name="confirm" type="password" placeholder="Confirm Password" required />
+        <button type="submit" class="btn">Register</button>
+      </form>
+
+      <div id="error-msg"></div>
+      <div id="success-msg"></div>
+
+      <div class="small">Already a member? <a href="/login.html">Login here</a></div>
+    </div>
+  </div>
+
+  <script>
+    const BACKEND = '/api'; // adjust if needed
+    const form = document.getElementById('registerForm');
+    const errorEl = document.getElementById('error-msg');
+    const successEl = document.getElementById('success-msg');
+
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      errorEl.style.display='none'; 
+      successEl.style.display='none';
+
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const confirm = document.getElementById('confirm').value;
+
+      if (password !== confirm) {
+        errorEl.textContent = "Passwords do not match";
+        errorEl.style.display='block';
+        return;
+      }
+
+      try {
+        const res = await fetch(`${BACKEND}/auth/register`, {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ name, email, password })
+        });
+
+        if (!res.ok) {
+          const err = await res.json();
+          throw new Error(err.message || "Registration failed");
+        }
+
+        successEl.textContent = "✅ Registered successfully! Redirecting to login...";
+        successEl.style.display='block';
+
+        setTimeout(()=>{ window.location.href='/login.html'; }, 1500);
+
+      } catch (err) {
+        errorEl.textContent = err.message;
+        errorEl.style.display='block';
+      }
+    });
+  </script>
+</body>
+</html>
